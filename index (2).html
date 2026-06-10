@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sculpt & Grow 🌸</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg: #FDF6F0;
+  --surface: #FFFFFF;
+  --surface-tint: #F7ECF5;
+  --rose: #E8A0BF;
+  --rose-dark: #C97EA0;
+  --rose-light: #F9E0ED;
+  --sage: #B5D5C5;
+  --sage-dark: #7DB59A;
+  --sage-light: #E1F0E9;
+  --lavender: #C9B1FF;
+  --lavender-light: #EDE6FF;
+  --butter: #F5E6A3;
+  --butter-light: #FDF6D2;
+  --text: #3D2C35;
+  --text-muted: #9E7E8E;
+  --border: #EDD9E5;
+  --shadow: 0 2px 12px rgba(61,44,53,0.07);
+  --shadow-lg: 0 4px 24px rgba(61,44,53,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+.app-container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 16px 80px;
+}
+
+/* ===== VIEWS ===== */
+.view {
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+  max-width: 680px;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.view.active {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: all;
+  position: relative;
+}
+
+/* ===== ONBOARDING ===== */
+#onboarding-overlay {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(160deg, #FDF6F0 0%, #F7ECF5 50%, #E8D5F0 100%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  transition: opacity 0.5s ease;
+}
+#onboarding-overlay.fade-out { opacity: 0; pointer-events: none; }
+
+.onboarding-card {
+  background: var(--surface);
+  border-radius: 24px;
+  padding: 48px 36px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  animation: slideUp 0.6s ease both;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(32px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.onboarding-emoji { font-size: 3rem; margin-bottom: 16px; display: block; }
+.onboarding-card h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+  line-height: 1.2;
+}
+.onboarding-card p { color: var(--text-muted); margin-bottom: 32px; font-size: 1rem; }
+.onboarding-card label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  text-align: left;
+}
+.onboarding-input {
+  width: 100%;
+  padding: 14px 18px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--bg);
+  outline: none;
+  transition: border-color 0.2s;
+  margin-bottom: 20px;
+}
+.onboarding-input:focus { border-color: var(--rose); }
+.btn-primary {
+  width: 100%;
+  padding: 16px 24px;
+  background: var(--rose);
+  color: var(--text);
+  border: none;
+  border-radius: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+.btn-primary:hover { background: var(--rose-dark); color: white; }
+.btn-primary:active { transform: scale(0.98); }
+
+/* ===== HOME ===== */
+.home-header { padding: 32px 0 24px; }
+.home-greeting {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+.home-subtext { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 28px; }
+
+/* ===== WORKOUT CARDS ===== */
+.workout-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.workout-card {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 20px 16px 16px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+  border: 2px solid transparent;
+}
+.workout-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.workout-card:active { transform: scale(0.98); }
+.workout-card.card-a { border-color: var(--rose); }
+.workout-card.card-b { border-color: var(--sage); }
+.workout-card.card-c { border-color: var(--lavender); }
+
+.card-deco {
+  position: absolute;
+  top: 12px; right: 12px;
+  opacity: 0.22;
+  width: 40px; height: 40px;
+}
+.card-day-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-radius: 99px;
+  padding: 3px 10px;
+  display: inline-block;
+  margin-bottom: 8px;
+}
+.card-a .card-day-label { background: var(--rose-light); color: var(--rose-dark); }
+.card-b .card-day-label { background: var(--sage-light); color: var(--sage-dark); }
+.card-c .card-day-label { background: var(--lavender-light); color: #7A5FC0; }
+
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+  margin-bottom: 5px;
+}
+.card-focus { font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 10px; }
+.card-meta-item { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 2px; }
+
+/* ===== PROGRESS SECTION ===== */
+.progress-section {
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin-top: 20px;
+}
+.progress-header {
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+.progress-header-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.progress-chevron { color: var(--text-muted); transition: transform 0.3s; font-size: 0.9rem; }
+.progress-chevron.open { transform: rotate(180deg); }
+.progress-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+.progress-body.open { max-height: 400px; }
+.progress-inner { padding: 0 20px 20px; }
+
+.stats-row { display: flex; gap: 12px; margin-bottom: 20px; }
+.stat-card {
+  flex: 1;
+  background: var(--surface-tint);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+.stat-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-label { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; }
+
+.heatmap-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.heatmap-grid { display: grid; grid-template-columns: repeat(35, 1fr); gap: 3px; }
+.heatmap-cell { aspect-ratio: 1; border-radius: 3px; background: var(--border); }
+.heatmap-cell.done { background: var(--rose); }
+
+/* ===== WORKOUT DETAIL ===== */
+.workout-header {
+  padding: 16px 0 12px;
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 10;
+}
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 2px solid var(--border);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 14px;
+  font-family: 'DM Sans', sans-serif;
+}
+.back-btn:hover { border-color: var(--text-muted); color: var(--text); }
+
+.workout-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+.workout-meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.workout-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 99px;
+  padding: 4px 12px;
+}
+.progress-bar-wrapper { background: var(--border); border-radius: 99px; height: 8px; overflow: hidden; margin-bottom: 4px; }
+.progress-bar-fill { height: 100%; border-radius: 99px; background: var(--rose); transition: width 0.4s ease; }
+.progress-bar-text { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
+
+/* ===== SECTION HEADERS ===== */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 10px;
+}
+.section-line { flex: 1; height: 1px; background: var(--border); }
+.section-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* ===== EXERCISE CARDS ===== */
+.exercise-list { display: flex; flex-direction: column; gap: 10px; }
+
+.exercise-card {
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  border: 1.5px solid transparent;
+}
+.exercise-card.warmup-card { background: #F5F0FF; border-color: #DDD6FF; }
+.exercise-card.stretch-card { background: var(--rose-light); border-color: var(--border); }
+.exercise-card.done { opacity: 0.6; }
+
+.ex-header {
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+.custom-check {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.custom-check.checked { background: var(--rose); border-color: var(--rose); }
+.custom-check.checked::after { content: '✓'; color: white; font-size: 0.7rem; font-weight: 700; }
+.warmup-card .custom-check.checked { background: var(--lavender); border-color: var(--lavender); }
+.stretch-card .custom-check.checked { background: var(--rose-dark); border-color: var(--rose-dark); }
+
+.ex-info { flex: 1; min-width: 0; }
+.ex-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.3;
+}
+.exercise-card.done .ex-name { text-decoration: line-through; color: var(--text-muted); }
+.ex-sets { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+.ex-badges { display: flex; gap: 5px; margin-top: 4px; flex-wrap: wrap; }
+
+.badge {
+  font-size: 0.68rem;
+  font-weight: 500;
+  border-radius: 99px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.badge-kb   { background: #FDE8C8; color: #A0622A; }
+.badge-band { background: #E6E0FF; color: #6A4FC0; }
+.badge-body { background: var(--sage-light); color: var(--sage-dark); }
+
+.ex-chevron { color: var(--text-muted); font-size: 0.85rem; transition: transform 0.3s; flex-shrink: 0; }
+.exercise-card.expanded .ex-chevron { transform: rotate(180deg); }
+
+.ex-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+.exercise-card.expanded .ex-body { max-height: 300px; }
+.ex-body-inner {
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--border);
+}
+.warmup-card .ex-body-inner { border-top-color: #DDD6FF; }
+.stretch-card .ex-body-inner { border-top-color: var(--rose); }
+
+.howto-lbl {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.howto-text { font-size: 0.88rem; color: var(--text); line-height: 1.65; margin-bottom: 10px; }
+.tip-text { font-style: italic; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px; line-height: 1.5; }
+.target-chip {
+  font-size: 0.72rem;
+  background: var(--surface-tint);
+  color: var(--text-muted);
+  border-radius: 8px;
+  padding: 5px 10px;
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+/* ===== REST TIMER ===== */
+.timer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: var(--lavender-light);
+  color: #6A4FC0;
+  border: 1.5px solid var(--lavender);
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.timer-btn:hover { background: var(--lavender); }
+.timer-widget { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+.timer-widget.open { max-height: 120px; }
+.timer-inner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  background: var(--lavender-light);
+  border-radius: 12px;
+  margin-top: 8px;
+}
+.timer-ring-wrap { position: relative; width: 52px; height: 52px; flex-shrink: 0; }
+.timer-svg { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: var(--lavender); stroke-width: 4; opacity: 0.3; }
+.ring-prog { fill: none; stroke: var(--lavender); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.timer-num {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; font-weight: 700; color: #6A4FC0;
+}
+.timer-btns { display: flex; flex-direction: column; gap: 5px; }
+.tcbtn {
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--lavender);
+  background: var(--surface);
+  color: #6A4FC0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.tcbtn:hover { background: var(--lavender); }
+.timer-status { font-size: 0.76rem; color: #6A4FC0; font-weight: 500; }
+
+/* ===== COMPLETE BUTTON ===== */
+.complete-btn {
+  width: 100%;
+  padding: 18px 24px;
+  background: linear-gradient(135deg, var(--rose) 0%, var(--rose-dark) 100%);
+  color: white;
+  border: none;
+  border-radius: 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 24px;
+  box-shadow: 0 4px 16px rgba(232,160,191,0.5);
+  display: none;
+}
+.complete-btn.visible { display: block; }
+.complete-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(232,160,191,0.6); }
+
+/* ===== TOAST ===== */
+#confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(120px);
+  background: var(--text);
+  color: white;
+  padding: 14px 24px;
+  border-radius: 14px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+  z-index: 998;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-width: 320px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ===== DIVIDER ===== */
+.divider { display: flex; align-items: center; gap: 12px; margin: 28px 0 14px; }
+.divider-line { flex: 1; height: 1px; background: var(--border); }
+.divider-icon { color: var(--text-muted); font-size: 1rem; }
+
+/* ===== SUPERSET ===== */
+.superset-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.superset-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.superset-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  background: var(--text);
+  color: white;
+  border-radius: 99px;
+  padding: 3px 10px;
+}
+.superset-note {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+.superset-card-a {
+  border-bottom-left-radius: 4px !important;
+  border-bottom-right-radius: 4px !important;
+}
+.superset-card-b {
+  border-top-left-radius: 4px !important;
+  border-top-right-radius: 4px !important;
+}
+.superset-connector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 16px;
+  background: var(--surface-tint);
+  border-left: 1.5px solid var(--border);
+  border-right: 1.5px solid var(--border);
+}
+.connector-line { flex: 1; height: 1px; background: var(--border); }
+.connector-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 360px) {
+  .workout-cards { grid-template-columns: 1fr; }
+  .onboarding-card { padding: 36px 20px; }
+}
+</style>
+</head>
+<body>
+
+<div id="onboarding-overlay">
+  <div class="onboarding-card">
+    <span class="onboarding-emoji">🌸</span>
+    <h1>Welcome to Sculpt & Grow</h1>
+    <p>Let's make this yours.</p>
+    <label for="name-input">What's your name?</label>
+    <input type="text" id="name-input" class="onboarding-input" placeholder="e.g. Sarah" maxlength="30" autocomplete="off">
+    <button class="btn-primary" onclick="submitName()">Let's Go →</button>
+  </div>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+<div class="toast" id="toast"></div>
+
+<div class="app-container">
+
+  <!-- HOME -->
+  <div id="view-home" class="view">
+    <div class="home-header">
+      <h1 class="home-greeting" id="home-greeting">Welcome back 🌸</h1>
+      <p class="home-subtext">Choose today's workout.</p>
+    </div>
+
+    <div class="workout-cards">
+
+      <div class="workout-card card-a" onclick="openWorkout('a')">
+        <svg class="card-deco" viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="20" r="8" stroke="#E8A0BF" stroke-width="2"/>
+          <path d="M20 8 C16 2 10 4 10 10 C10 14 14 16 20 8Z" fill="#E8A0BF"/>
+          <path d="M20 8 C24 2 30 4 30 10 C30 14 26 16 20 8Z" fill="#E8A0BF"/>
+          <path d="M12 24 C8 28 10 34 16 34 C20 34 22 30 12 24Z" fill="#E8A0BF"/>
+          <path d="M28 24 C32 28 30 34 24 34 C20 34 18 30 28 24Z" fill="#E8A0BF"/>
+        </svg>
+        <div class="card-day-label">Day A</div>
+        <div class="card-title">Lower Body</div>
+        <div class="card-focus">Glutes, hamstrings & quads</div>
+        <div class="card-meta-item">⏱ ~40 min</div>
+        <div class="card-meta-item">🏋️ 20 & 40 lb KB</div>
+      </div>
+
+      <div class="workout-card card-b" onclick="openWorkout('b')">
+        <svg class="card-deco" viewBox="0 0 40 40" fill="none">
+          <ellipse cx="20" cy="20" rx="10" ry="6" stroke="#B5D5C5" stroke-width="2"/>
+          <path d="M14 14 C10 8 16 4 20 10" stroke="#B5D5C5" stroke-width="2" stroke-linecap="round"/>
+          <path d="M26 14 C30 8 24 4 20 10" stroke="#B5D5C5" stroke-width="2" stroke-linecap="round"/>
+          <path d="M14 26 C10 32 16 36 20 30" stroke="#B5D5C5" stroke-width="2" stroke-linecap="round"/>
+          <path d="M26 26 C30 32 24 36 20 30" stroke="#B5D5C5" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="20" cy="20" r="3" fill="#7DB59A"/>
+        </svg>
+        <div class="card-day-label">Day B</div>
+        <div class="card-title">Upper Body</div>
+        <div class="card-focus">Shoulders, arms & back</div>
+        <div class="card-meta-item">⏱ ~30 min</div>
+        <div class="card-meta-item">🏋️ 20 lb KB</div>
+      </div>
+
+      <div class="workout-card card-c" onclick="openWorkout('c')">
+        <svg class="card-deco" viewBox="0 0 40 40" fill="none">
+          <path d="M20 6 L22 14 L30 14 L24 19 L26 27 L20 22 L14 27 L16 19 L10 14 L18 14 Z" fill="#C9B1FF"/>
+          <circle cx="20" cy="32" r="4" stroke="#A89AE0" stroke-width="2"/>
+        </svg>
+        <div class="card-day-label">Day C</div>
+        <div class="card-title">Full Body</div>
+        <div class="card-focus">Compound, glute-biased</div>
+        <div class="card-meta-item">⏱ ~45 min</div>
+        <div class="card-meta-item">🏋️ 20 & 40 lb KB</div>
+      </div>
+
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="progress-section">
+      <div class="progress-header" onclick="toggleProgress()">
+        <div class="progress-header-title" id="progress-title">Your Progress</div>
+        <div class="progress-chevron" id="prog-chev">▼</div>
+      </div>
+      <div class="progress-body" id="prog-body">
+        <div class="progress-inner">
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-value" id="stat-streak">0</div>
+              <div class="stat-label">🔥 Day Streak</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-total">0</div>
+              <div class="stat-label">Total Workouts</div>
+            </div>
+          </div>
+          <div class="heatmap-label">Last 35 days</div>
+          <div class="heatmap-grid" id="heatmap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORKOUT VIEW -->
+  <div id="view-workout" class="view">
+    <div class="workout-header">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <div class="workout-title" id="wk-title"></div>
+      <div class="workout-meta-row" id="wk-meta"></div>
+      <div class="progress-bar-wrapper">
+        <div class="progress-bar-fill" id="wk-bar" style="width:0%"></div>
+      </div>
+      <div class="progress-bar-text" id="wk-bar-txt">0 of 0 completed</div>
+    </div>
+    <div id="wk-content"></div>
+  </div>
+
+</div>
+
+<script>
+// ===================== WORKOUT DATA =====================
+// Exercises: { id, name, sets, equipType, equipLabel, howto, tip, targets }
+// Workout blocks: { type:'solo'|'superset', label (superset only), exercises:[...] }
+// Supersets: do A then B back-to-back, rest after the pair, repeat for 3 rounds.
+
+const WARMUP = [
+  {
+    id:'wu_jj', name:'Jumping Jacks', sets:'45 seconds', equipType:'body',
+    howto:'Stand with feet together, jump feet wide as you raise arms overhead, then return. Keep a soft bend in the knees on landing.',
+    tip:'Focus on controlled breathing — in through the nose, out through the mouth.',
+    targets:'Full body, heart rate ramp'
+  },
+  {
+    id:'wu_hc', name:'Hip Circles', sets:'20 sec each direction', equipType:'body',
+    howto:'Stand feet hip-width, hands on hips, draw large slow circles with your hips. Keep your upper body still.',
+    tip:'Go slow — this is lubrication, not speed.',
+    targets:'Hip flexors, glutes'
+  },
+  {
+    id:'wu_sq', name:'Bodyweight Squat', sets:'10 reps', equipType:'body',
+    howto:'Feet shoulder-width, toes slightly out, sit back and down keeping chest tall, then drive through heels to stand.',
+    tip:'Pause 1 second at the bottom to wake up the glutes.',
+    targets:'Quads, glutes, core'
+  }
+];
+
+const STRETCHING = [
+  {
+    id:'st_pig', name:'Pigeon Pose', sets:'60 sec each side', equipType:'body',
+    howto:'From all fours, bring one knee forward toward the same-side wrist and extend the back leg behind you. Lower your hips toward the floor and breathe into the stretch.',
+    tip:'Keep your hips square — don\'t let them tilt to one side.',
+    targets:'Glutes, hip flexors'
+  },
+  {
+    id:'st_ham', name:'Standing Hamstring Stretch', sets:'45 sec each leg', equipType:'body',
+    howto:'Stand tall, extend one leg forward with heel on the floor and toe pointed up. Hinge forward from your hips with a flat back until you feel a stretch down the back of the leg.',
+    tip:'Keep a long spine — don\'t round your back to reach further.',
+    targets:'Hamstrings'
+  },
+  {
+    id:'st_child', name:"Child's Pose", sets:'60 sec', equipType:'body',
+    howto:'Kneel on the floor, sit your hips back toward your heels and reach your arms forward on the ground. Let your forehead rest down and breathe slowly and deeply.',
+    tip:'Walk your hands further forward to increase the lat and lower back stretch.',
+    targets:'Lower back, lats, hips'
+  },
+  {
+    id:'st_twist', name:'Supine Spinal Twist', sets:'45 sec each side', equipType:'body',
+    howto:'Lie on your back, pull one knee to your chest, then guide it across your body toward the floor on the opposite side. Extend the same-side arm out wide.',
+    tip:'Both shoulders stay on the floor — don\'t force the knee down, let gravity do the work.',
+    targets:'Spine, outer hips'
+  }
+];
+
+// Each workout is an array of blocks. A block is either:
+//   { type:'solo', ex: {...} }
+//   { type:'superset', label:'Superset 1', exA: {...}, exB: {...} }
+
+const WORKOUTS = {
+  a: {
+    title:'Lower Body', label:'Day A', time:'~35 min',
+    equipment:'20 & 40 lb KB + Band', type:'A',
+    blocks: [
+      {
+        type:'superset', label:'Superset 1',
+        exA: {
+          id:'rdl', name:'KB Romanian Deadlift', sets:'3 × 10', equipType:'kb', equipLabel:'40 lb KB',
+          howto:'Hold the KB with both hands in front of your hips. Push your hips back (not down), keeping a slight knee bend and flat back, until you feel a deep hamstring stretch. Drive your hips forward to stand and squeeze your glutes at the top.',
+          tip:'Think "proud chest" the whole way down — don\'t let your upper back round.',
+          targets:'Hamstrings, glutes, lower back'
+        },
+        exB: {
+          id:'bandabduct', name:'Band Standing Abduction', sets:'3 × 15 each side', equipType:'band', equipLabel:'Resistance Band',
+          howto:'Stand with the band looped just above your knees. Shift your weight onto one foot and lift the other leg straight out to the side as far as you can, then lower with control. Keep your standing leg slightly bent and your torso upright.',
+          tip:'Don\'t lean sideways to get more range — keep your hips level and let the glute do the work.',
+          targets:'Glute medius, hip abductors'
+        }
+      },
+      {
+        type:'superset', label:'Superset 2',
+        exA: {
+          id:'sumo', name:'KB Sumo Squat', sets:'3 × 12', equipType:'kb', equipLabel:'40 lb KB',
+          howto:'Stand wider than shoulder-width with toes out ~45°, holding the KB between your legs. Squat straight down keeping knees tracking over toes and chest tall. Squeeze your glutes hard at the top.',
+          tip:'Drive your knees out aggressively on the way up — this is what activates the inner thighs.',
+          targets:'Inner thighs, glutes, quads'
+        },
+        exB: {
+          id:'curtsy', name:'KB Curtsy Lunge', sets:'3 × 10 each leg', equipType:'kb', equipLabel:'20 lb KB',
+          howto:'Hold the KB at your chest. Step one foot back and diagonally behind the other leg, lowering into a lunge. Front knee stays stacked over your ankle. Push through the front heel to return.',
+          tip:'Keep your torso upright — leaning forward shifts the work off your glutes.',
+          targets:'Glutes, outer thighs, quads'
+        }
+      },
+      {
+        type:'solo',
+        ex: {
+          id:'kbswingA', name:'KB Swing', sets:'3 × 15', equipType:'kb', equipLabel:'40 lb KB',
+          howto:'Hinge sharply at the hips with the KB between your legs. Explosively snap your hips forward to drive the KB up to shoulder height. Let it fall back between your legs and repeat fluidly.',
+          tip:'This is a hip hinge, not a squat — the power comes entirely from the hip snap.',
+          targets:'Glutes, hamstrings, core'
+        }
+      }
+    ]
+  },
+  b: {
+    title:'Upper Body', label:'Day B', time:'~30 min',
+    equipment:'20 lb KB + Band', type:'B',
+    blocks: [
+      {
+        type:'superset', label:'Superset 1',
+        exA: {
+          id:'row', name:'KB Bent-Over Row', sets:'3 × 12 each arm', equipType:'kb', equipLabel:'20 lb KB',
+          howto:'Hinge forward ~45°, KB in one hand. Drive your elbow straight back and up close to your body, squeezing your shoulder blade in at the top. Lower slowly. Complete all reps, then switch sides.',
+          tip:'Keep your back flat — a rounded back is the one thing to avoid here.',
+          targets:'Lats, rhomboids, biceps'
+        },
+        exB: {
+          id:'pullapart', name:'Band Pull-Apart', sets:'3 × 15', equipType:'band', equipLabel:'Resistance Band',
+          howto:'Hold the band at shoulder width with arms straight out in front of you. Pull it apart horizontally, squeezing your shoulder blades together until the band touches your chest. Return slowly.',
+          tip:'Lead with slightly bent elbows — don\'t shrug your shoulders up.',
+          targets:'Rear delts, rhomboids, upper back'
+        }
+      },
+      {
+        type:'superset', label:'Superset 2',
+        exA: {
+          id:'ohpress', name:'KB Overhead Press', sets:'3 × 10 each arm', equipType:'kb', equipLabel:'20 lb KB',
+          howto:'Hold the KB at shoulder height with palm facing in. Press it straight overhead until your arm is fully extended, then lower with control. Complete all reps one arm, then switch.',
+          tip:'Brace your core throughout — don\'t let your lower back arch as you press.',
+          targets:'Shoulders, triceps'
+        },
+        exB: {
+          id:'curl', name:'KB Bicep Curl', sets:'3 × 12', equipType:'kb', equipLabel:'20 lb KB',
+          howto:'Hold the KB with both hands (or one at a time), starting at full extension. Curl up to chin height, keeping your elbows glued to your sides.',
+          tip:'Slow the lowering phase to 3 full seconds — the eccentric is where the muscle builds.',
+          targets:'Biceps'
+        }
+      },
+      {
+        type:'superset', label:'Superset 3',
+        exA: {
+          id:'uprightrow', name:'KB Upright Row', sets:'3 × 10', equipType:'kb', equipLabel:'20 lb KB',
+          howto:'Hold the KB with both hands in front of your hips. Pull it straight up along your body, leading with your elbows until they reach shoulder height, then lower slowly.',
+          tip:'Don\'t pull higher than shoulder height — it compresses the rotator cuff.',
+          targets:'Shoulders, upper traps'
+        },
+        exB: {
+          id:'halo', name:'KB Halo', sets:'3 × 8 each direction', equipType:'kb', equipLabel:'20 lb KB',
+          howto:'Hold the KB by the horns at chest height. Circle it slowly around your head, keeping your core braced and elbows close in. Finish all reps one direction, then reverse.',
+          tip:'Move slowly enough to feel your shoulder stabilizers working — not a speed drill.',
+          targets:'Shoulders, rotator cuff, core'
+        }
+      }
+    ]
+  },
+  c: {
+    title:'Full Body', label:'Day C', time:'~40 min',
+    equipment:'20 & 40 lb KB', type:'C',
+    blocks: [
+      {
+        type:'solo',
+        ex: {
+          id:'goblet', name:'KB Goblet Squat', sets:'3 × 12', equipType:'kb', equipLabel:'40 lb KB',
+          howto:'Hold the KB vertically at your chest with both hands cupped under the bell. Squat deep with elbows tracking inside your knees and chest tall. Drive through your heels to stand.',
+          tip:'Let the weight pull you into a deeper squat — use it as a counterbalance.',
+          targets:'Quads, glutes, core'
+        }
+      },
+      {
+        type:'superset', label:'Superset 1',
+        exA: {
+          id:'deadlift', name:'KB Deadlift', sets:'3 × 10', equipType:'kb', equipLabel:'40 lb KB',
+          howto:'Place the KB between your feet. Hinge at the hips, grip the handle, and keep your back flat. Drive through your heels to stand tall, squeezing glutes at the top. Lower with control.',
+          tip:'The KB should stay close to your legs the entire way — don\'t let it swing forward.',
+          targets:'Hamstrings, glutes, lower back'
+        },
+        exB: {
+          id:'revlunge', name:'KB Reverse Lunge', sets:'3 × 10 each leg', equipType:'kb', equipLabel:'20 lb KB (each hand)',
+          howto:'Hold a KB in each hand at your sides. Step one foot straight back and lower your back knee toward the floor, front knee stays over your ankle. Push through the front heel to return.',
+          tip:'Keep your torso upright — don\'t lean forward or let the weight drag you down.',
+          targets:'Glutes, quads, hamstrings'
+        }
+      },
+      {
+        type:'superset', label:'Superset 2',
+        exA: {
+          id:'swing', name:'KB Swing', sets:'3 × 15', equipType:'kb', equipLabel:'40 lb KB',
+          howto:'Hinge sharply at the hips with the KB between your legs. Explosively snap your hips forward to drive the KB to shoulder height. Let it fall back and repeat.',
+          tip:'ALL the power is in the hip snap — your arms are just guides for the bell.',
+          targets:'Glutes, hamstrings, core, shoulders'
+        },
+        exB: {
+          id:'pushpress', name:'KB Push Press', sets:'3 × 10', equipType:'kb', equipLabel:'20 lb KB',
+          howto:'Hold the KB at shoulder height. Dip slightly at the knees, then drive through your legs and press the KB overhead. Lock out at the top, lower slowly.',
+          tip:'Use that leg drive — the dip is a power generator, not a mistake.',
+          targets:'Shoulders, triceps, legs'
+        }
+      }
+    ]
+  }
+};
+
+// ===================== HELPERS =====================
+// Flatten all main exercises from blocks (for progress bar counting)
+function flattenExercises(w) {
+  const all = [];
+  w.blocks.forEach(b => {
+    if (b.type === 'solo') all.push(b.ex);
+    else { all.push(b.exA); all.push(b.exB); }
+  });
+  return all;
+}
+
+// ===================== STATE =====================
+let currentWorkout = null;
+let checked = new Set();
+let timers = {};
+
+const SK = k => 'sculptGrow_' + k;
+const get = k => { try { return localStorage.getItem(SK(k)); } catch(e) { return null; } };
+const set = (k,v) => { try { localStorage.setItem(SK(k), v); } catch(e) {} };
+const getJ = k => { try { const v = get(k); return v ? JSON.parse(v) : null; } catch(e) { return null; } };
+const setJ = (k,v) => set(k, JSON.stringify(v));
+
+// ===================== BOOT =====================
+function init() {
+  const name = get('name');
+  if (!name) {
+    document.getElementById('onboarding-overlay').style.display = 'flex';
+  } else {
+    document.getElementById('onboarding-overlay').style.display = 'none';
+    showHome();
+  }
+}
+
+function submitName() {
+  const input = document.getElementById('name-input');
+  const name = input.value.trim();
+  if (!name) { input.style.borderColor = 'var(--rose-dark)'; return; }
+  set('name', name);
+  const overlay = document.getElementById('onboarding-overlay');
+  overlay.classList.add('fade-out');
+  setTimeout(() => { overlay.style.display = 'none'; showHome(); }, 500);
+}
+document.getElementById('name-input').addEventListener('keydown', e => { if (e.key === 'Enter') submitName(); });
+
+// ===================== VIEWS =====================
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showHome() {
+  const name = get('name') || '';
+  document.getElementById('home-greeting').textContent = name ? `Welcome back, ${name} 🌸` : 'Welcome back 🌸';
+  document.getElementById('progress-title').textContent = name ? `${name}'s Progress` : 'Your Progress';
+  renderProgress();
+  showView('view-home');
+}
+
+function goHome() {
+  Object.values(timers).forEach(t => { if (t.iv) clearInterval(t.iv); });
+  timers = {};
+  checked.clear();
+  showHome();
+}
+
+// ===================== PROGRESS =====================
+function renderProgress() {
+  const hist = getJ('history') || [];
+  document.getElementById('stat-streak').textContent = calcStreak(hist);
+  document.getElementById('stat-total').textContent = hist.length;
+  const grid = document.getElementById('heatmap');
+  grid.innerHTML = '';
+  const done = {};
+  hist.forEach(h => done[h.date] = true);
+  const today = new Date();
+  for (let i = 34; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const ds = d.toISOString().slice(0,10);
+    const cell = document.createElement('div');
+    cell.className = 'heatmap-cell' + (done[ds] ? ' done' : '');
+    grid.appendChild(cell);
+  }
+}
+
+function calcStreak(hist) {
+  if (!hist.length) return 0;
+  const dates = [...new Set(hist.map(h => h.date))].sort();
+  const today = todayStr();
+  let streak = 0;
+  let cursor = today;
+  for (let i = dates.length - 1; i >= 0; i--) {
+    if (dates[i] === cursor) {
+      streak++;
+      const d = new Date(cursor); d.setDate(d.getDate() - 1);
+      cursor = d.toISOString().slice(0,10);
+    } else break;
+  }
+  return streak;
+}
+
+function toggleProgress() {
+  document.getElementById('prog-body').classList.toggle('open');
+  document.getElementById('prog-chev').classList.toggle('open');
+}
+
+function todayStr() { return new Date().toISOString().slice(0,10); }
+
+// ===================== OPEN WORKOUT =====================
+function openWorkout(type) {
+  currentWorkout = type;
+  checked.clear();
+  timers = {};
+  const w = WORKOUTS[type];
+
+  document.getElementById('wk-title').textContent = w.title;
+
+  const bgMap = {a:'var(--rose-light)',b:'var(--sage-light)',c:'var(--lavender-light)'};
+  const colMap = {a:'var(--rose-dark)',b:'var(--sage-dark)',c:'#7A5FC0'};
+  document.getElementById('wk-meta').innerHTML = `
+    <span class="workout-badge" style="background:${bgMap[type]};color:${colMap[type]}">${w.label}</span>
+    <span class="workout-badge" style="background:var(--surface-tint);color:var(--text-muted)">${w.time}</span>
+    <span class="workout-badge" style="background:var(--surface-tint);color:var(--text-muted)">🏋️ ${w.equipment}</span>
+  `;
+
+  const content = document.getElementById('wk-content');
+  content.innerHTML = '';
+
+  // Warm-up
+  content.insertAdjacentHTML('beforeend', `<div class="section-header"><div class="section-line"></div><div class="section-label" style="color:var(--lavender)">🔥 Warm-Up — 3 min</div><div class="section-line"></div></div>`);
+  const wuList = document.createElement('div'); wuList.className = 'exercise-list';
+  WARMUP.forEach(ex => wuList.appendChild(buildCard(ex, 'warmup')));
+  content.appendChild(wuList);
+
+  // Main blocks
+  content.insertAdjacentHTML('beforeend', `<div class="section-header"><div class="section-line"></div><div class="section-label">💪 Main Workout</div><div class="section-line"></div></div>`);
+  const mainList = document.createElement('div'); mainList.className = 'exercise-list';
+  w.blocks.forEach(block => {
+    if (block.type === 'solo') {
+      mainList.appendChild(buildCard(block.ex, 'main'));
+    } else {
+      mainList.appendChild(buildSuperset(block));
+    }
+  });
+  content.appendChild(mainList);
+
+  // Cool-down
+  content.insertAdjacentHTML('beforeend', `<div class="divider"><div class="divider-line"></div><div class="divider-icon">🌸</div><div class="divider-line"></div></div><div class="section-header"><div class="section-line"></div><div class="section-label" style="color:var(--rose-dark)">🧘 Cool-Down</div><div class="section-line"></div></div>`);
+  const strList = document.createElement('div'); strList.className = 'exercise-list';
+  STRETCHING.forEach(ex => strList.appendChild(buildCard(ex, 'stretch')));
+  content.appendChild(strList);
+
+  // Complete button
+  const btn = document.createElement('button');
+  btn.className = 'complete-btn'; btn.id = 'complete-btn';
+  const name = get('name') || '';
+  btn.textContent = name ? `You crushed it, ${name}! Complete 💪🌸` : 'Mark Workout Complete 💪';
+  btn.onclick = () => completeWorkout(type);
+  content.appendChild(btn);
+
+  updateBar(type);
+  showView('view-workout');
+}
+
+// ===================== BUILD SUPERSET =====================
+function buildSuperset(block) {
+  const wrap = document.createElement('div');
+  wrap.className = 'superset-wrap';
+  wrap.innerHTML = `<div class="superset-label"><span class="superset-pill">${block.label}</span><span class="superset-note">Do A then B back-to-back, rest 60s, repeat 3 rounds</span></div>`;
+  const cardA = buildCard(block.exA, 'main');
+  cardA.classList.add('superset-card-a');
+  const connector = document.createElement('div');
+  connector.className = 'superset-connector';
+  connector.innerHTML = '<div class="connector-line"></div><div class="connector-badge">then</div><div class="connector-line"></div>';
+  const cardB = buildCard(block.exB, 'main');
+  cardB.classList.add('superset-card-b');
+  wrap.appendChild(cardA);
+  wrap.appendChild(connector);
+  wrap.appendChild(cardB);
+  return wrap;
+}
+
+// ===================== BUILD CARD =====================
+function buildCard(ex, role) {
+  const card = document.createElement('div');
+  const roleClass = role === 'warmup' ? 'warmup-card' : role === 'stretch' ? 'stretch-card' : '';
+  card.className = 'exercise-card' + (roleClass ? ' ' + roleClass : '');
+  card.id = 'card_' + ex.id;
+
+  const bClass = ex.equipType === 'kb' ? 'badge-kb' : ex.equipType === 'band' ? 'badge-band' : 'badge-body';
+  const bLabel = ex.equipLabel || ex.equipType;
+
+  card.innerHTML = `
+    <div class="ex-header" onclick="toggleCard('${ex.id}')">
+      <div class="custom-check" id="chk_${ex.id}" onclick="event.stopPropagation();toggleCheck('${ex.id}','${role}')"></div>
+      <div class="ex-info">
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-sets">${ex.sets}</div>
+        <div class="ex-badges"><span class="badge ${bClass}">${bLabel}</span></div>
+      </div>
+      <div class="ex-chevron">▼</div>
+    </div>
+    <div class="ex-body">
+      <div class="ex-body-inner">
+        <div class="howto-lbl">How to</div>
+        <div class="howto-text">${ex.howto}</div>
+        <div class="tip-text">💡 ${ex.tip}</div>
+        <div class="target-chip">🎯 ${ex.targets}</div>
+        <button class="timer-btn" onclick="toggleTimer('${ex.id}')">⏱ Rest 60s</button>
+        <div class="timer-widget" id="tw_${ex.id}">
+          <div class="timer-inner">
+            <div class="timer-ring-wrap">
+              <svg class="timer-svg" width="52" height="52" viewBox="0 0 52 52">
+                <circle class="ring-bg" cx="26" cy="26" r="20"/>
+                <circle class="ring-prog" id="ring_${ex.id}" cx="26" cy="26" r="20"
+                  stroke-dasharray="${(2*Math.PI*20).toFixed(2)}"
+                  stroke-dashoffset="0"/>
+              </svg>
+              <div class="timer-num" id="tnum_${ex.id}">1:00</div>
+            </div>
+            <div class="timer-btns">
+              <button class="tcbtn" id="tbtn_${ex.id}" onclick="ctrlTimer('${ex.id}','toggle')">Start</button>
+              <button class="tcbtn" onclick="ctrlTimer('${ex.id}','reset')">Reset</button>
+            </div>
+            <div class="timer-status" id="tstat_${ex.id}">Ready</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  return card;
+}
+
+// ===================== CARD TOGGLE =====================
+function toggleCard(id) {
+  document.getElementById('card_' + id).classList.toggle('expanded');
+}
+
+function toggleCheck(id, role) {
+  const chk = document.getElementById('chk_' + id);
+  const card = document.getElementById('card_' + id);
+  if (checked.has(id)) {
+    checked.delete(id);
+    chk.classList.remove('checked');
+    card.classList.remove('done');
+  } else {
+    checked.add(id);
+    chk.classList.add('checked');
+    card.classList.add('done');
+  }
+  if (role === 'main') updateBar(currentWorkout);
+}
+
+function updateBar(type) {
+  const w = WORKOUTS[type];
+  const all = flattenExercises(w);
+  const total = all.length;
+  const done = all.filter(e => checked.has(e.id)).length;
+  const pct = total ? (done / total * 100) : 0;
+  document.getElementById('wk-bar').style.width = pct + '%';
+  document.getElementById('wk-bar-txt').textContent = `${done} of ${total} completed`;
+  const btn = document.getElementById('complete-btn');
+  if (btn) btn.className = 'complete-btn' + (done === total && total > 0 ? ' visible' : '');
+}
+
+// ===================== TIMER =====================
+const CIRC = 2 * Math.PI * 20;
+
+function toggleTimer(id) {
+  document.getElementById('tw_' + id).classList.toggle('open');
+  if (!timers[id]) timers[id] = { running: false, remaining: 60, iv: null };
+}
+
+function ctrlTimer(id, action) {
+  if (!timers[id]) timers[id] = { running: false, remaining: 60, iv: null };
+  const t = timers[id];
+  if (action === 'reset') {
+    if (t.iv) clearInterval(t.iv);
+    t.running = false; t.remaining = 60;
+    updateTimerUI(id);
+    document.getElementById('tbtn_' + id).textContent = 'Start';
+    document.getElementById('tstat_' + id).textContent = 'Ready';
+    return;
+  }
+  if (t.running) {
+    clearInterval(t.iv); t.running = false;
+    document.getElementById('tbtn_' + id).textContent = 'Resume';
+    document.getElementById('tstat_' + id).textContent = 'Paused';
+  } else {
+    if (t.remaining <= 0) t.remaining = 60;
+    t.running = true;
+    document.getElementById('tbtn_' + id).textContent = 'Pause';
+    document.getElementById('tstat_' + id).textContent = 'Running…';
+    t.iv = setInterval(() => {
+      t.remaining--;
+      updateTimerUI(id);
+      if (t.remaining <= 0) {
+        clearInterval(t.iv); t.running = false;
+        document.getElementById('tbtn_' + id).textContent = 'Done!';
+        document.getElementById('tstat_' + id).textContent = 'Rest over!';
+      }
+    }, 1000);
+  }
+}
+
+function updateTimerUI(id) {
+  const t = timers[id];
+  if (!t) return;
+  const m = Math.floor(t.remaining / 60);
+  const s = t.remaining % 60;
+  const numEl = document.getElementById('tnum_' + id);
+  if (numEl) numEl.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  const ring = document.getElementById('ring_' + id);
+  if (ring) ring.style.strokeDashoffset = (CIRC * (1 - t.remaining / 60)).toFixed(2);
+}
+
+// ===================== COMPLETE =====================
+function completeWorkout(type) {
+  const today = todayStr();
+  const hist = getJ('history') || [];
+  if (!hist.find(h => h.date === today && h.type === type)) {
+    hist.push({ date: today, type });
+    setJ('history', hist);
+  }
+  fireConfetti();
+  const name = get('name') || '';
+  const msg = name ? `You crushed it, ${name}! 💪🌸` : 'Workout complete! 💪🌸';
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+  const btn = document.getElementById('complete-btn');
+  if (btn) { btn.textContent = '✓ Completed!'; btn.style.background = 'var(--sage)'; btn.style.color = 'var(--text)'; btn.style.boxShadow = 'none'; }
+}
+
+// ===================== CONFETTI =====================
+function fireConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  const cols = ['#E8A0BF','#B5D5C5','#C9B1FF','#F5E6A3','#C97EA0','#7DB59A'];
+  const pieces = Array.from({length:100}, () => ({
+    x: Math.random() * canvas.width,
+    y: -10 - Math.random() * 150,
+    w: 5 + Math.random() * 7,
+    h: 4 + Math.random() * 5,
+    color: cols[Math.floor(Math.random() * cols.length)],
+    vx: (Math.random() - 0.5) * 3,
+    vy: 2 + Math.random() * 4,
+    rot: Math.random() * 360,
+    rotV: (Math.random() - 0.5) * 5,
+    circle: Math.random() > 0.6
+  }));
+  let f = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x + p.w/2, p.y + p.h/2);
+      ctx.rotate(p.rot * Math.PI/180);
+      ctx.fillStyle = p.color;
+      if (p.circle) { ctx.beginPath(); ctx.arc(0,0,p.w/2,0,Math.PI*2); ctx.fill(); }
+      else ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+      p.x += p.vx; p.y += p.vy; p.rot += p.rotV; p.vy += 0.05;
+    });
+    if (++f < 180) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  draw();
+}
+
+init();
+</script>
+</body>
+</html>
